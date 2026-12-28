@@ -15,7 +15,7 @@ def run(*rules, first=A, last=B):
          "end_at": (r[3] + "T00:00:00.000+00:00") if len(r) > 3 else None}
         for r in rules
     ]
-    return [d.isoformat() for d in sorted(schedule.dates(rows, first, last, unknown.append))], unknown
+    return [d.isoformat() for d in sorted(schedule.dates(rows, first, last, unknown.append)[0])], unknown
 
 
 def one(text, count=4, **k):
@@ -49,4 +49,25 @@ assert run(("regular", "We"), ("regular", "2027 Jan 13,Jan 27 off"))[0][3:5] == 
 assert date(2027, 3, 29) in schedule.holidays(2027) and date(2026, 5, 14) in schedule.holidays(2026)
 assert run(("regular", "nimporte quoi"), ("regular", "Fr sunrise"), ("regular", "32 foo"))[1] and not run(("regular", "bla"))[0]
 assert run(("regular", ""), ("regular", None)) == ([], [])
+rows = [{"schedule_type": "regular", "opening_hours": "Fr"}, {"schedule_type": "public_holiday", "opening_hours": "PH off"},
+        {"schedule_type": "exception", "opening_hours": "2026 Dec 26"}]
+assert [sorted(x) for x in schedule.dates(rows, A, date(2027, 1, 8))] == [[date(2026, 12, 26), date(2027, 1, 8)], [date(2026, 12, 25), date(2027, 1, 1)]]
+
+
+def clock(text, day):
+    found = schedule.hours(text, date.fromisoformat(day), 1)
+    return found and " ".join(f"{a // 60:02}:{a % 60:02}-{b // 60:02}:{b % 60:02}" for a, b in found[date.fromisoformat(day)])
+
+
+T = "Mo-We,Sa 09:00-12:45,14:00-17:45; PH,Th,Fr,Su off; PH off"
+assert clock(T, "2026-12-28") == "09:00-12:45 14:00-17:45" and clock(T, "2026-12-31") == clock(T, "2027-05-08") == ""
+T = "We-Sa 09:00-12:00; 2026 Mar 02-17 off; PH,Su-Tu off; PH off"
+assert clock(T, "2026-03-04") == clock(T, "2026-12-29") == "" and clock(T, "2026-12-30") == "09:00-12:00"
+T = "off; Oct-Dec Sa,Su 09:00-17:00; Oct-Dec Mo-Fr 10:00-17:00; Jan 01 off, May 01 off, Dec 25 00:00-23:59 off"
+assert clock(T, "2026-12-28") == "10:00-17:00" and clock(T, "2026-12-25") == clock(T, "2027-01-01") == clock(T, "2027-02-02") == ""
+T = "Mo-Sa 09:00-12:30,13:30-17:45; Dec 24,31 09:00-12:30,13:30-16:00; 2026 Jul 27-2026 Aug 01 07:30-15:30; PH off"
+assert clock(T, "2026-12-31") == "09:00-12:30 13:30-16:00" and clock(T, "2026-07-30") == "07:30-15:30"
+assert clock("2026 Nov 01-2027 Feb 15 Tu,We 10:00-12:00; 2021-2030 PH off", "2027-01-05") == "10:00-12:00"
+assert clock("24/7", "2027-01-01") == clock("00:00-23:59", "2027-01-01") == "00:00-24:00"
+assert clock("nimporte quoi", "2027-01-01") is None and clock(None, "2027-01-01") is None and clock("", "2027-01-01") is None
 print("OK")

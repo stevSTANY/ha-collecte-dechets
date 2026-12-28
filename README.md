@@ -14,27 +14,62 @@ Rien trouvé à Paris, Lyon et Marseille. Quand il n'y a pas de calendrier, la p
 
 ## Installation
 
-1. Copie le dossier `custom_components/collecte_dechets` dans le dossier `custom_components` de ta configuration Home Assistant.
-2. Redémarre Home Assistant.
-3. Va dans **Paramètres → Appareils et services → Ajouter une intégration**, cherche **Collecte des déchets**.
-4. Entre ta ville ou ton code postal, puis ton adresse et ton type de logement.
+Avec le Marketplace (anciennement HACS) :
+
+1. Ouvre le Marketplace, menu ⋮ → **Dépôts personnalisés**.
+2. Colle `https://github.com/stevSTANY/ha-collecte-dechets`, type **Intégration**, puis télécharge **Collecte des déchets**.
+3. Redémarre Home Assistant.
+
+Ou à la main : copie le dossier `custom_components/collecte_dechets` dans celui de ta configuration, puis redémarre.
+
+Ensuite :
+
+1. Va dans **Paramètres → Appareils et services → Ajouter une intégration**, cherche **Collecte des déchets**.
+2. Entre ta ville ou ton code postal, puis ton adresse et ton type de logement.
 
 Il faut Home Assistant 2026.3 ou plus récent. Pour changer d'adresse : menu de l'intégration → **Reconfigurer**.
 
 ## Ce que ça donne
 
+**Collectes**
+
 | Entité | Contenu |
 | --- | --- |
 | À sortir | Les poubelles du prochain passage |
-| Prochaine collecte | La date, avec les 10 suivantes en attributs |
+| Prochaine collecte | La date, avec les suivantes en attributs |
 | Jours avant la collecte | 0 = aujourd'hui |
-| Une entité par type | Ordures ménagères, emballages, verre, déchets verts… |
-| Collecte demain | Activé la veille : pratique pour une notification le soir |
+| Collectes sur 7 jours, Dernière collecte | Pour suivre le rythme |
+| Prochaine collecte annulée | Un passage supprimé, par exemple un jour férié |
+| Une date par type | Ordures ménagères, emballages, verre, déchets verts… avec les consignes de tri en attributs |
+| Jours avant, par type | Le nombre de jours pour chaque poubelle |
+| Collecte aujourd'hui, Collecte demain | Pratique pour une notification |
 | Collectes | Un calendrier |
 
-Le calendrier est relu toutes les 12 heures : un changement ou un report publié par la collectivité est suivi tout seul. Si le service tombe en panne, le dernier calendrier lu sert encore 30 jours.
+**Alertes de la collectivité**
 
-## Exemple de notification
+| Entité | Contenu |
+| --- | --- |
+| Alerte en cours, Nombre d'alertes, Dernière alerte | Reports, grèves, fermetures… avec le texte en attributs |
+| Nouvelle alerte | Un événement, à chaque nouvelle alerte |
+
+**Déchèteries et points de tri**
+
+| Entité | Contenu |
+| --- | --- |
+| Déchèterie la plus proche | Nom, adresse et horaires |
+| Distance, Ouverture et Fermeture de la déchèterie | La distance est à vol d'oiseau |
+| Déchèterie ouverte | Selon les horaires publiés. Une fermeture annoncée seulement par une alerte n'est pas prise en compte |
+| Un point de tri par type | Le plus proche : verre, papiers, textiles… |
+
+S'ajoutent la collectivité et l'heure de la dernière lecture. Certaines entités manquent si la collectivité ne publie pas l'information.
+
+Les collectes et les alertes sont relues toutes les 12 heures, les déchèteries et les points de tri une fois par semaine. Si le service tombe en panne, le dernier calendrier lu sert encore 30 jours.
+
+## Exemples
+
+Les noms des entités dépendent de ton installation : vérifie-les avant de copier.
+
+La veille au soir :
 
 ```yaml
 triggers:
@@ -50,10 +85,23 @@ actions:
       message: "À sortir ce soir : {{ state_attr('binary_sensor.poubelles_collecte_demain', 'types') | join(', ') }}"
 ```
 
+À chaque nouvelle alerte :
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: event.poubelles_nouvelle_alerte
+    not_from: unavailable
+actions:
+  - action: notify.notify
+    data:
+      message: "{{ state_attr('event.poubelles_nouvelle_alerte', 'titre') }}"
+```
+
 ## Vie privée
 
 - Aucun compte n'est nécessaire.
-- Le nom de la ville est envoyé à geo.api.gouv.fr (service public). L'adresse est envoyée à Publidata pour trouver le secteur, puis à chaque lecture.
+- Le nom de la ville est envoyé à geo.api.gouv.fr (service public). L'adresse est envoyée à Publidata pour trouver le secteur ; ensuite, son numéro et sa position sont envoyés à chaque lecture. Les distances sont calculées chez toi.
 - L'adresse est gardée seulement sur ton Home Assistant.
 
 ## Mentions légales

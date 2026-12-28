@@ -1,6 +1,6 @@
 """Lecture des horaires de collecte (format « opening_hours » d'OpenStreetMap). Sans dépendance à Home Assistant.
 
-Seuls les jours comptent, les heures sont ignorées. Exemples rencontrés :
+Pour les collectes, seuls les jours comptent ; pour les déchèteries, « hours » lit aussi les heures. Exemples :
 « Tu,Fr 05:45-12:45 », « week 1-52/2 Th », « Jan,Apr,Jul,Oct Mo[2] », « 2026 Dec 09,Dec 23 »,
 « 2026 Jan 01-2026 Oct 31 week 01-53/2 Tu », « Dec 06-31 off "Fermeture" », « PH off ».
 """
@@ -11,7 +11,7 @@ from collections.abc import Callable, Iterable
 from datetime import date, timedelta
 from functools import lru_cache
 import re
-from typing import Any
+from typing import Any, NamedTuple
 
 DAYS = ("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su")
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -23,7 +23,7 @@ _MONTH = "(?:" + "|".join(MONTHS) + ")"
 _WEEK_ITEM = r"\d{1,2}(?:-\d{1,2}(?:/\d{1,2})?)?"
 _WEEKS = re.compile(rf"\bweek\s+({_WEEK_ITEM}(?:\s*,\s*{_WEEK_ITEM})*)(?=\s|$)")
 _NTH = r"(?:\[-?\d(?:,-?\d)*\])?"
-_WEEKDAY_ITEM = rf"{_DAY}(?:-{_DAY})?{_NTH}"
+_WEEKDAY_ITEM = rf"(?:PH|{_DAY}(?:-{_DAY})?{_NTH})"
 _WEEKDAYS = re.compile(rf"(?:^|\s)({_WEEKDAY_ITEM}(?:\s*,\s*{_WEEKDAY_ITEM})*)$")
 _TIMES = re.compile(r"(?:^|\s)(?:24/7|\d{1,2}:\d{2}-\d{1,2}:\d{2}(?:\s*,\s*\d{1,2}:\d{2}-\d{1,2}:\d{2})*)(?=\s|$)")
 _YEARS = re.compile(r"(\d{4}(?:-\d{4})?(?:,\d{4}(?:-\d{4})?)*)(?=\s|$)")
@@ -33,6 +33,13 @@ _DATES = re.compile(
 )
 
 type Test = Callable[[date], bool]
+
+
+class Rule(NamedTuple):
+    test: Test
+    off: bool
+    has_year: bool
+    times: list[tuple[int, int]]  # minutes depuis minuit ; vide = pas d'heure écrite
 
 
 @lru_cache(maxsize=16)
@@ -60,7 +67,11 @@ def _numbers(text: str) -> set[int]:
 
 def _weekday_test(text: str) -> Test:
     allowed: set[tuple[int, int | None]] = set()
+    holiday = False
     for item in re.findall(_WEEKDAY_ITEM, text):
+        if item == "PH":
+            holiday = True
+            continue
         names = re.findall(_DAY, item)
         first, last = DAYS.index(names[0]), DAYS.index(names[-1])
         nth = re.search(r"\[(.+)\]", item)
@@ -70,7 +81,9 @@ def _weekday_test(text: str) -> Test:
 
     def test(d: date) -> bool:
         from_end = -((monthrange(d.year, d.month)[1] - d.day) // 7 + 1)
-        return any((d.weekday(), rank) in allowed for rank in (None, (d.day - 1) // 7 + 1, from_end))
+        return holiday and d in holidays(d.year) or any(
+            (d.weekday(), rank) in allowed for rank in (None, (d.day - 1) // 7 + 1, from_end)
+        )
 
     return test
 
@@ -93,19 +106,26 @@ def _span_test(y1: int | None, m1: int, d1: int | None, y2: int | None, m2: int,
     return lambda d: (d.month, d.day) >= first or (d.month, d.day) <= last
 
 
-def _rule(text: str) -> tuple[Test, bool, bool]:
-    """(test d'un jour, règle « off », année écrite). Lève ValueError si le texte n'est pas compris."""
+def _times(text: str) -> list[tuple[int, int]]:
+    if re.search(r"\b24/7\b", text):
+        return [(0, 1440)]
+    out = []
+    for h1, m1, h2, m2 in re.findall(r"(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})", text):
+        start, end = int(h1) * 60 + int(m1), int(h2) * 60 + int(m2)
+        out.append((start, 1440 if end in (0, 1439) or end < start else end))
+    return sorted(out)
+
+
+def _rule(text: str) -> Rule:
+    """Lève ValueError si le texte n'est pas compris."""
     rest = re.sub(r'"[^"]*"', " ", text)
     rest, closed = re.subn(r"\b(?:off|closed)\b", " ", rest)
+    times = _times(rest)
     rest = _TIMES.sub(" ", rest).replace(":", " ")
     rest = " ".join(re.sub(r"\s+\[", "[", rest).split())
     if not rest:
-        return (lambda d: True), bool(closed), False
+        return Rule(lambda d: True, bool(closed), False, times)
     tests: list[Test] = []
-
-    if re.search(r"\bPH\b", rest):
-        rest = " ".join(re.sub(r"\bPH\b", " ", rest).split())
-        tests.append(lambda d: d in holidays(d.year))
 
     weeks = _WEEKS.search(rest)
     if weeks:
@@ -154,7 +174,7 @@ def _rule(text: str) -> tuple[Test, bool, bool]:
 
     if not tests:
         raise ValueError(f"horaire non compris : {text!r}")
-    return (lambda d: all(test(d) for test in tests)), bool(closed), has_year
+    return Rule(lambda d: all(test(d) for test in tests), bool(closed), has_year, times)
 
 
 def _split(text: str) -> Iterable[str]:
@@ -163,8 +183,8 @@ def _split(text: str) -> Iterable[str]:
 
 def dates(
     schedules: list[dict[str, Any]], first: date, last: date, unknown: Callable[[str], None] | None = None
-) -> set[date]:
-    """Jours de collecte d'un service entre deux dates, fermetures retirées et reports ajoutés."""
+) -> tuple[set[date], set[date]]:
+    """(jours de collecte, collectes annulées) d'un service entre deux dates, reports compris."""
     groups: dict[str, list[Test]] = {"regular": [], "closed": [], "extra": []}
     for schedule in schedules:
         kind = schedule.get("schedule_type")
@@ -172,7 +192,7 @@ def dates(
         end = date.fromisoformat(schedule["end_at"][:10]) if schedule.get("end_at") else date.max
         for text in _split(schedule.get("opening_hours") or ""):
             try:
-                test, off, has_year = _rule(text)
+                test, off, has_year, _ = _rule(text)
             except (ValueError, IndexError):
                 if unknown:
                     unknown(text)
@@ -182,11 +202,27 @@ def dates(
             # la suivre viderait le calendrier chaque mois de décembre.
             until = date.max if has_year or group == "regular" else end
             groups[group].append(lambda d, test=test, start=start, until=until: start <= d <= until and test(d))
-    out = set()
+    out, cancelled = set(), set()
     for n in range((last - first).days + 1):
         d = first + timedelta(days=n)
-        if any(t(d) for t in groups["extra"]) or (
-            any(t(d) for t in groups["regular"]) and not any(t(d) for t in groups["closed"])
-        ):
+        if any(t(d) for t in groups["extra"]):
             out.add(d)
+        elif any(t(d) for t in groups["regular"]):
+            (cancelled if any(t(d) for t in groups["closed"]) else out).add(d)
+    return out, cancelled
+
+
+def hours(text: str | None, first: date, count: int) -> dict[date, list[tuple[int, int]]] | None:
+    """Heures d'ouverture de chaque jour, en minutes. Une règle remplace celles d'avant. None si pas compris."""
+    try:
+        rules = [_rule(part) for part in _split(text or "")]
+    except (ValueError, IndexError):
+        return None
+    if not rules:
+        return None
+    out = {}
+    for n in range(count):
+        d = first + timedelta(days=n)
+        rule = next((r for r in reversed(rules) if r.test(d)), None)
+        out[d] = [] if rule is None or rule.off else rule.times or [(0, 1440)]
     return out

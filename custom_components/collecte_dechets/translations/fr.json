@@ -53,8 +53,17 @@
   },
   "entity": {
     "binary_sensor": {
+      "today": {
+        "name": "Collecte aujourd'hui"
+      },
       "tomorrow": {
         "name": "Collecte demain"
+      },
+      "alert": {
+        "name": "Alerte en cours"
+      },
+      "center_open": {
+        "name": "Déchèterie ouverte"
       }
     },
     "calendar": {
@@ -71,6 +80,45 @@
       },
       "next_days": {
         "name": "Jours avant la collecte"
+      },
+      "week_count": {
+        "name": "Collectes sur 7 jours"
+      },
+      "last_date": {
+        "name": "Dernière collecte"
+      },
+      "cancelled_date": {
+        "name": "Prochaine collecte annulée"
+      },
+      "alert_count": {
+        "name": "Nombre d'alertes"
+      },
+      "last_alert": {
+        "name": "Dernière alerte"
+      },
+      "owner": {
+        "name": "Collectivité"
+      },
+      "last_read": {
+        "name": "Dernière lecture"
+      },
+      "center": {
+        "name": "Déchèterie la plus proche"
+      },
+      "center_distance": {
+        "name": "Distance de la déchèterie"
+      },
+      "center_opens": {
+        "name": "Ouverture de la déchèterie"
+      },
+      "center_closes": {
+        "name": "Fermeture de la déchèterie"
+      },
+      "days_type": {
+        "name": "Jours avant {type}"
+      },
+      "point": {
+        "name": "Point de tri {type}"
       },
       "omr": {
         "name": "Ordures ménagères"
@@ -101,6 +149,45 @@
       },
       "deee": {
         "name": "Appareils électriques"
+      },
+      "text": {
+        "name": "Textiles"
+      },
+      "livre": {
+        "name": "Livres"
+      },
+      "carton": {
+        "name": "Cartons"
+      },
+      "compost": {
+        "name": "Compost"
+      },
+      "pile": {
+        "name": "Piles"
+      },
+      "mnu": {
+        "name": "Médicaments"
+      },
+      "dasri": {
+        "name": "Déchets de soins"
+      },
+      "canin": {
+        "name": "Déjections canines"
+      },
+      "butt": {
+        "name": "Mégots"
+      }
+    },
+    "event": {
+      "new_alert": {
+        "name": "Nouvelle alerte",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alert": "Alerte"
+            }
+          }
+        }
       }
     }
   }

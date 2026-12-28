@@ -53,8 +53,17 @@
   },
   "entity": {
     "binary_sensor": {
+      "today": {
+        "name": "Collection today"
+      },
       "tomorrow": {
         "name": "Collection tomorrow"
+      },
+      "alert": {
+        "name": "Alert in progress"
+      },
+      "center_open": {
+        "name": "Recycling centre open"
       }
     },
     "calendar": {
@@ -71,6 +80,45 @@
       },
       "next_days": {
         "name": "Days until collection"
+      },
+      "week_count": {
+        "name": "Collections in 7 days"
+      },
+      "last_date": {
+        "name": "Last collection"
+      },
+      "cancelled_date": {
+        "name": "Next cancelled collection"
+      },
+      "alert_count": {
+        "name": "Number of alerts"
+      },
+      "last_alert": {
+        "name": "Latest alert"
+      },
+      "owner": {
+        "name": "Local authority"
+      },
+      "last_read": {
+        "name": "Last read"
+      },
+      "center": {
+        "name": "Nearest recycling centre"
+      },
+      "center_distance": {
+        "name": "Recycling centre distance"
+      },
+      "center_opens": {
+        "name": "Recycling centre opens"
+      },
+      "center_closes": {
+        "name": "Recycling centre closes"
+      },
+      "days_type": {
+        "name": "Days until {type}"
+      },
+      "point": {
+        "name": "Drop-off point {type}"
       },
       "omr": {
         "name": "Household waste"
@@ -101,6 +149,45 @@
       },
       "deee": {
         "name": "Electrical appliances"
+      },
+      "text": {
+        "name": "Textiles"
+      },
+      "livre": {
+        "name": "Books"
+      },
+      "carton": {
+        "name": "Cardboard"
+      },
+      "compost": {
+        "name": "Compost"
+      },
+      "pile": {
+        "name": "Batteries"
+      },
+      "mnu": {
+        "name": "Medicines"
+      },
+      "dasri": {
+        "name": "Medical waste"
+      },
+      "canin": {
+        "name": "Dog waste"
+      },
+      "butt": {
+        "name": "Cigarette butts"
+      }
+    },
+    "event": {
+      "new_alert": {
+        "name": "New alert",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alert": "Alert"
+            }
+          }
+        }
       }
     }
   }

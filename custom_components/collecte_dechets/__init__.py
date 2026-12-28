@@ -9,7 +9,7 @@ from homeassistant.helpers.event import async_track_time_change
 
 from .coordinator import DechetsConfigEntry, DechetsCoordinator, store
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.EVENT, Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: DechetsConfigEntry) -> bool:
@@ -19,10 +19,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: DechetsConfigEntry) -> b
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     @callback
-    def new_day(_: datetime) -> None:
+    def refresh(_: datetime) -> None:
         coordinator.async_update_listeners()
 
-    entry.async_on_unload(async_track_time_change(hass, new_day, hour=0, minute=0, second=5))
+    # Changement de jour, ouverture des déchèteries, fin des alertes : sans nouvelle lecture.
+    entry.async_on_unload(async_track_time_change(hass, refresh, minute=range(0, 60, 5), second=5))
     return True
 
 

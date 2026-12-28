@@ -112,7 +112,7 @@ class DechetsConfigFlow(ConfigFlow, domain=DOMAIN):
             found = await api.services(async_get_clientsession(self.hass), place["id"], place["lat"], place["lon"])
         except api.ApiError:
             return "cannot_connect"
-        if not api.for_housing(found, self._housing):
+        if not api.truck(found, self._housing):
             return "not_covered"
         data = {
             CONF_CITY: self._city["name"],
