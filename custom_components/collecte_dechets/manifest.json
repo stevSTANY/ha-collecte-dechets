@@ -1,0 +1,12 @@
+{
+  "domain": "collecte_dechets",
+  "name": "Collecte des déchets",
+  "codeowners": ["@stevSTANY"],
+  "config_flow": true,
+  "documentation": "https://github.com/stevSTANY/ha-collecte-dechets",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/stevSTANY/ha-collecte-dechets/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

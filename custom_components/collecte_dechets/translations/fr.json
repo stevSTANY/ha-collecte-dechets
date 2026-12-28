@@ -1,0 +1,107 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ta ville",
+        "description": "Indique ta ville, par son nom ou son code postal.",
+        "data": {
+          "city": "Ville ou code postal"
+        }
+      },
+      "city": {
+        "title": "Quelle ville ?",
+        "data": {
+          "city_code": "Ville"
+        }
+      },
+      "address": {
+        "title": "Ton adresse",
+        "description": "Les jours de passage changent selon la rue. L'adresse à {city} est envoyée à Publidata, le service utilisé par les collectivités, pour trouver ton secteur.",
+        "data": {
+          "address": "Adresse",
+          "housing": "Logement"
+        },
+        "data_description": {
+          "address": "Numéro et rue, sans la ville. Exemple : 1 rue de la Mairie"
+        }
+      },
+      "pick": {
+        "title": "Quelle adresse ?",
+        "data": {
+          "address_id": "Adresse"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Le service ne répond pas, réessaie plus tard",
+      "city_not_found": "Aucune ville trouvée",
+      "address_not_found": "Aucune adresse trouvée dans cette ville",
+      "not_covered": "Aucun calendrier pour cette adresse : ta collectivité n'utilise sans doute pas Publidata"
+    },
+    "abort": {
+      "already_configured": "Cette adresse est déjà ajoutée",
+      "reconfigure_successful": "Adresse modifiée"
+    }
+  },
+  "selector": {
+    "housing": {
+      "options": {
+        "individual_housing": "Maison",
+        "collective_housing": "Immeuble"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "tomorrow": {
+        "name": "Collecte demain"
+      }
+    },
+    "calendar": {
+      "calendar": {
+        "name": "Collectes"
+      }
+    },
+    "sensor": {
+      "next_types": {
+        "name": "À sortir"
+      },
+      "next_date": {
+        "name": "Prochaine collecte"
+      },
+      "next_days": {
+        "name": "Jours avant la collecte"
+      },
+      "omr": {
+        "name": "Ordures ménagères"
+      },
+      "emb": {
+        "name": "Emballages"
+      },
+      "verre": {
+        "name": "Verre"
+      },
+      "dv": {
+        "name": "Déchets verts"
+      },
+      "bio": {
+        "name": "Biodéchets"
+      },
+      "alim": {
+        "name": "Déchets alimentaires"
+      },
+      "enc": {
+        "name": "Encombrants"
+      },
+      "jrm": {
+        "name": "Papiers"
+      },
+      "sapin": {
+        "name": "Sapins"
+      },
+      "deee": {
+        "name": "Appareils électriques"
+      }
+    }
+  }
+}

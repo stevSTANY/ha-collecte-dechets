@@ -1,0 +1,107 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Your town",
+        "description": "Enter your French town, by name or postcode.",
+        "data": {
+          "city": "Town or postcode"
+        }
+      },
+      "city": {
+        "title": "Which town?",
+        "data": {
+          "city_code": "Town"
+        }
+      },
+      "address": {
+        "title": "Your address",
+        "description": "Collection days depend on the street. The address in {city} is sent to Publidata, the service used by local authorities, to find your area.",
+        "data": {
+          "address": "Address",
+          "housing": "Housing"
+        },
+        "data_description": {
+          "address": "Number and street, without the town. Example: 1 rue de la Mairie"
+        }
+      },
+      "pick": {
+        "title": "Which address?",
+        "data": {
+          "address_id": "Address"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The service does not answer, try again later",
+      "city_not_found": "No town found",
+      "address_not_found": "No address found in this town",
+      "not_covered": "No calendar for this address: your local authority probably does not use Publidata"
+    },
+    "abort": {
+      "already_configured": "This address is already added",
+      "reconfigure_successful": "Address changed"
+    }
+  },
+  "selector": {
+    "housing": {
+      "options": {
+        "individual_housing": "House",
+        "collective_housing": "Apartment building"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "tomorrow": {
+        "name": "Collection tomorrow"
+      }
+    },
+    "calendar": {
+      "calendar": {
+        "name": "Collections"
+      }
+    },
+    "sensor": {
+      "next_types": {
+        "name": "To put out"
+      },
+      "next_date": {
+        "name": "Next collection"
+      },
+      "next_days": {
+        "name": "Days until collection"
+      },
+      "omr": {
+        "name": "Household waste"
+      },
+      "emb": {
+        "name": "Packaging"
+      },
+      "verre": {
+        "name": "Glass"
+      },
+      "dv": {
+        "name": "Garden waste"
+      },
+      "bio": {
+        "name": "Organic waste"
+      },
+      "alim": {
+        "name": "Food waste"
+      },
+      "enc": {
+        "name": "Bulky waste"
+      },
+      "jrm": {
+        "name": "Paper"
+      },
+      "sapin": {
+        "name": "Christmas trees"
+      },
+      "deee": {
+        "name": "Electrical appliances"
+      }
+    }
+  }
+}
