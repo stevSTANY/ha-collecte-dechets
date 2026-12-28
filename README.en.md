@@ -1,0 +1,123 @@
+# Collecte des déchets (waste collection) for Home Assistant
+
+**[Version française](README.md)**
+
+<img src="custom_components/collecte_dechets/brand/icon.png" width="96" alt="">
+
+Shows the next waste collections at your address, in France. You choose your town and street, and the rest is found for you.
+
+**Personal, unofficial project. It is not made, supported or approved by Publidata or by any local authority.**
+
+## Does it work in my town?
+
+Yes, if your local authority publishes its collections with **Publidata**. Schedules were found, for example, in Orléans, Tours, Lille, Nancy, Le Havre, Cherbourg, Châteauroux, Charleville-Mézières, Dunkirk and Boulogne-Billancourt.
+
+Nothing was found in Paris, Lyon or Marseille. When there is no schedule, the setup page says so.
+
+## Installation
+
+With the Marketplace (formerly HACS):
+
+1. Open the Marketplace, menu ⋮ → **Custom repositories**.
+2. Paste `https://github.com/stevSTANY/ha-collecte-dechets`, type **Integration**, then download **Collecte des déchets**.
+3. Restart Home Assistant.
+
+Or by hand: copy the `custom_components/collecte_dechets` folder into the `custom_components` folder of your configuration, then restart.
+
+Then:
+
+1. Go to **Settings → Devices & services → Add integration** and search for **Collecte des déchets**.
+2. Enter your town or postcode, then your address and type of housing.
+
+Home Assistant 2026.3 or later is required. To change the address: integration menu → **Reconfigure**.
+
+## What you get
+
+**Collections**
+
+| Entity | Content |
+| --- | --- |
+| To put out | The bins of the next collection |
+| Next collection | The date, with the following ones as attributes |
+| Days until collection | 0 = today |
+| Collections in 7 days, Last collection | To follow the rhythm |
+| Next cancelled collection | A collection that will not take place, on a public holiday for example |
+| One date per type | Household waste, packaging, glass, garden waste… with the sorting rules as attributes |
+| Days until, per type | The number of days for each bin |
+| Collection today, Collection tomorrow | Handy for a notification |
+| Collections | A calendar |
+
+**Alerts from the local authority**
+
+| Entity | Content |
+| --- | --- |
+| Alert in progress, Number of alerts, Latest alert | Postponements, strikes, closures… with the text as an attribute |
+| New alert | An event, for each new alert |
+
+**Recycling centres and drop-off points**
+
+| Entity | Content |
+| --- | --- |
+| Nearest recycling centre | Name, address and opening hours |
+| Recycling centre distance, opens and closes | The distance is as the crow flies |
+| Recycling centre open | Based on the published hours. A closure announced only in an alert is not taken into account |
+| One drop-off point per type | The nearest one: glass, paper, textiles… |
+
+There are also entities for the local authority and the time of the last read. Some entities are missing when the local authority does not publish the information. Attribute names, waste types and texts from the local authority are in French.
+
+Collections and alerts are read every 12 hours, recycling centres and drop-off points once a week. If the service goes down, the last schedule read is used for up to 30 days.
+
+## Examples
+
+Entity names depend on your installation: check them before copying.
+
+The evening before:
+
+```yaml
+triggers:
+  - trigger: time
+    at: "19:00:00"
+conditions:
+  - condition: state
+    entity_id: binary_sensor.poubelles_collection_tomorrow
+    state: "on"
+actions:
+  - action: notify.notify
+    data:
+      message: "To put out tonight: {{ state_attr('binary_sensor.poubelles_collection_tomorrow', 'types') | join(', ') }}"
+```
+
+For each new alert:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: event.poubelles_new_alert
+    not_from: unavailable
+actions:
+  - action: notify.notify
+    data:
+      message: "{{ state_attr('event.poubelles_new_alert', 'titre') }}"
+```
+
+## Privacy
+
+- No account is needed.
+- The town name is sent to geo.api.gouv.fr (French public service). The address is sent to Publidata to find the area; after that, its identifier and position are sent at each read. Distances are calculated on your side.
+- The address is stored only in your Home Assistant.
+
+## Legal notice
+
+- Data: Publidata and the local authority concerned; towns: geo.api.gouv.fr. It remains the property of its authors and is not copied into this repository.
+- The Publidata service is not documented for this use: it may change or stop.
+- "Publidata" is mentioned only to say where the data comes from. No logo is reused: the icon was drawn for this project.
+- Dates are for information only. If in doubt, the official calendar of your local authority prevails.
+- [Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule) (MIT licence, Steffen Zimmermann) helped to understand how the service works. The code here was written separately.
+- The code is under the MIT licence, without warranty (see [LICENSE](LICENSE)).
+
+## Tests
+
+```
+python tests/run_schedule.py
+pip install pytest-homeassistant-custom-component && pytest
+```

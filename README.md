@@ -1,5 +1,7 @@
 # Collecte des déchets pour Home Assistant
 
+**[English version](README.en.md)**
+
 <img src="custom_components/collecte_dechets/brand/icon.png" width="96" alt="">
 
 Affiche les prochains passages des poubelles à ton adresse, en France. Tu choisis ta ville et ta rue, le reste est trouvé tout seul.
