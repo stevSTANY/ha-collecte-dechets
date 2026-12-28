@@ -1,6 +1,7 @@
 {
   "domain": "collecte_dechets",
   "name": "Collecte des déchets",
+  "categories": ["local_services"],
   "codeowners": ["@stevSTANY"],
   "config_flow": true,
   "documentation": "https://github.com/stevSTANY/ha-collecte-dechets",
