@@ -8,6 +8,11 @@ Affiche les prochains passages des poubelles à ton adresse, en France. Tu chois
 
 **Projet personnel, non officiel. Il n'est ni fait, ni soutenu, ni approuvé par Publidata ou par les collectivités.**
 
+Disponible dans le Marketplace officiel de Home Assistant :
+
+[![Ouvrir dans le Marketplace de Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=stevSTANY&repository=ha-collecte-dechets&category=integration)
+[![Ajouter l'intégration à Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=collecte_dechets)
+
 ## Est-ce que ma ville marche ?
 
 Oui si ta collectivité publie ses collectes avec **Publidata**. Des calendriers ont été trouvés, par exemple, à Orléans, Tours, Lille, Nancy, Le Havre, Cherbourg, Châteauroux, Charleville-Mézières, Dunkerque ou Boulogne-Billancourt.
@@ -16,18 +21,22 @@ Rien trouvé à Paris, Lyon et Marseille. Quand il n'y a pas de calendrier, la p
 
 ## Installation
 
-Avec le Marketplace (anciennement HACS) :
+**Collecte des déchets** est disponible dans le Marketplace officiel de Home Assistant (anciennement HACS). Pas besoin d'ajouter un dépôt personnalisé.
 
-1. Ouvre le Marketplace, menu ⋮ → **Dépôts personnalisés**.
-2. Colle `https://github.com/stevSTANY/ha-collecte-dechets`, type **Intégration**, puis télécharge **Collecte des déchets**.
-3. Redémarre Home Assistant.
+1. Ouvre la page de l'intégration avec ce bouton, puis clique sur **Télécharger** :
 
-Ou à la main : copie le dossier `custom_components/collecte_dechets` dans celui de ta configuration, puis redémarre.
+   [![Ouvrir dans le Marketplace de Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=stevSTANY&repository=ha-collecte-dechets&category=integration)
 
-Ensuite :
+   Sans le bouton : ouvre le Marketplace et cherche **Collecte des déchets**.
+2. Redémarre Home Assistant.
+3. Ajoute l'intégration avec ce bouton :
 
-1. Va dans **Paramètres → Appareils et services → Ajouter une intégration**, cherche **Collecte des déchets**.
-2. Entre ta ville ou ton code postal, puis ton adresse et ton type de logement.
+   [![Ajouter l'intégration à Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=collecte_dechets)
+
+   Sans le bouton : **Paramètres → Appareils et services → Ajouter une intégration**, puis cherche **Collecte des déchets**.
+4. Entre ta ville ou ton code postal, puis ton adresse et ton type de logement.
+
+Installation à la main, sans le Marketplace : copie le dossier `custom_components/collecte_dechets` dans le dossier `custom_components` de ta configuration, redémarre, puis reprends à l'étape 3.
 
 Il faut Home Assistant 2026.3 ou plus récent. Pour changer d'adresse : menu de l'intégration → **Reconfigurer**.
 

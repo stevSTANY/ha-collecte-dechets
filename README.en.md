@@ -8,6 +8,11 @@ Shows the next waste collections at your address, in France. You choose your tow
 
 **Personal, unofficial project. It is not made, supported or approved by Publidata or by any local authority.**
 
+Available in the official Home Assistant Marketplace:
+
+[![Open in the Home Assistant Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=stevSTANY&repository=ha-collecte-dechets&category=integration)
+[![Add the integration to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=collecte_dechets)
+
 ## Does it work in my town?
 
 Yes, if your local authority publishes its collections with **Publidata**. Schedules were found, for example, in Orléans, Tours, Lille, Nancy, Le Havre, Cherbourg, Châteauroux, Charleville-Mézières, Dunkirk and Boulogne-Billancourt.
@@ -16,18 +21,22 @@ Nothing was found in Paris, Lyon or Marseille. When there is no schedule, the se
 
 ## Installation
 
-With the Marketplace (formerly HACS):
+**Collecte des déchets** is available in the official Home Assistant Marketplace (formerly HACS). You don't need to add a custom repository.
 
-1. Open the Marketplace, menu ⋮ → **Custom repositories**.
-2. Paste `https://github.com/stevSTANY/ha-collecte-dechets`, type **Integration**, then download **Collecte des déchets**.
-3. Restart Home Assistant.
+1. Open the integration's page with this button, then click **Download**:
 
-Or by hand: copy the `custom_components/collecte_dechets` folder into the `custom_components` folder of your configuration, then restart.
+   [![Open in the Home Assistant Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=stevSTANY&repository=ha-collecte-dechets&category=integration)
 
-Then:
+   Without the button: open the Marketplace and search for **Collecte des déchets**.
+2. Restart Home Assistant.
+3. Add the integration with this button:
 
-1. Go to **Settings → Devices & services → Add integration** and search for **Collecte des déchets**.
-2. Enter your town or postcode, then your address and type of housing.
+   [![Add the integration to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=collecte_dechets)
+
+   Without the button: **Settings → Devices & services → Add integration**, then search for **Collecte des déchets**.
+4. Enter your town or postcode, then your address and type of housing.
+
+To install by hand, without the Marketplace: copy the `custom_components/collecte_dechets` folder into the `custom_components` folder of your configuration, restart, then continue from step 3.
 
 Home Assistant 2026.3 or later is required. To change the address: integration menu → **Reconfigure**.
 
