@@ -13,6 +13,7 @@ from homeassistant.util import dt as dt_util
 from .const import WASTE, icon, label
 from .coordinator import DechetsConfigEntry, DechetsCoordinator
 from .entity import DechetsEntity
+from .schedule import spoken
 
 
 async def async_setup_entry(
@@ -64,6 +65,10 @@ def _left(day: date) -> int:
     return (day - dt_util.now().date()).days
 
 
+def _spoken(day: date | None) -> str | None:
+    return spoken(day, dt_util.now().date()) if day else None
+
+
 class NextDate(DechetsEntity, SensorEntity):
     """Date du prochain passage."""
 
@@ -78,6 +83,7 @@ class NextDate(DechetsEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         days = self.coordinator.upcoming(self._code)[:10]
         out: dict[str, Any] = {
+            "quand": _spoken(days[0] if days else None),
             "jours_restants": _left(days[0]) if days else None,
             "prochains_passages": [d.isoformat() for d in days],
         }
@@ -167,7 +173,7 @@ class LastDate(DechetsEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         day = self.native_value
-        return {"types": [label(c) for c in self.coordinator.types_on(day)] if day else []}
+        return {"quand": _spoken(day), "types": [label(c) for c in self.coordinator.types_on(day)] if day else []}
 
 
 class CancelledDate(DechetsEntity, SensorEntity):
@@ -182,6 +188,7 @@ class CancelledDate(DechetsEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return {
+            "quand": _spoken(self.native_value),
             "annulations": [
                 {"date": d.isoformat(), "types": [label(c) for c in codes]}
                 for d, codes in self.coordinator.cancelled()[:10]

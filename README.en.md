@@ -67,6 +67,14 @@ There are also entities for the local authority and the time of the last read. S
 
 Collections and alerts are read every 12 hours, recycling centres and drop-off points once a week. If the service goes down, the last schedule read is used for up to 30 days.
 
+Date sensors also have a `quand` attribute, ready to read, in French: "Aujourd'hui", "Demain" or "Mercredi 6 janvier, dans 7 jours". To show it on a tile, choose `quand` in "State content":
+
+```yaml
+type: tile
+entity: sensor.poubelles_emballages
+state_content: quand
+```
+
 ## Examples
 
 Entity names depend on your installation: check them before copying.

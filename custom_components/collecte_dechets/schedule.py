@@ -226,3 +226,20 @@ def hours(text: str | None, first: date, count: int) -> dict[date, list[tuple[in
         rule = next((r for r in reversed(rules) if r.test(d)), None)
         out[d] = [] if rule is None or rule.off else rule.times or [(0, 1440)]
     return out
+
+
+SPOKEN_DAYS = ("Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche")
+SPOKEN_MONTHS = (
+    "janvier", "février", "mars", "avril", "mai", "juin",
+    "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+)
+
+
+def spoken(day: date, today: date) -> str:
+    """« Aujourd'hui », « Demain », « Hier », sinon « Mercredi 6 janvier, dans 7 jours »."""
+    left = (day - today).days
+    if left in (-1, 0, 1):
+        return ("Aujourd'hui", "Demain", "Hier")[left]
+    number = "1er" if day.day == 1 else day.day
+    when = f"dans {left} jours" if left > 0 else f"il y a {-left} jours"
+    return f"{SPOKEN_DAYS[day.weekday()]} {number} {SPOKEN_MONTHS[day.month - 1]}, {when}"

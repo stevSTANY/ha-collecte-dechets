@@ -70,4 +70,8 @@ assert clock(T, "2026-12-31") == "09:00-12:30 13:30-16:00" and clock(T, "2026-07
 assert clock("2026 Nov 01-2027 Feb 15 Tu,We 10:00-12:00; 2021-2030 PH off", "2027-01-05") == "10:00-12:00"
 assert clock("24/7", "2027-01-01") == clock("00:00-23:59", "2027-01-01") == "00:00-24:00"
 assert clock("nimporte quoi", "2027-01-01") is None and clock(None, "2027-01-01") is None and clock("", "2027-01-01") is None
+today = date(2026, 12, 30)
+assert [schedule.spoken(date(*d), today) for d in ((2026, 12, 29), (2026, 12, 30), (2026, 12, 31), (2027, 1, 1), (2027, 2, 8), (2026, 12, 28))] == [
+    "Hier", "Aujourd'hui", "Demain", "Vendredi 1er janvier, dans 2 jours", "Lundi 8 février, dans 40 jours", "Lundi 28 décembre, il y a 2 jours"
+]
 print("OK")

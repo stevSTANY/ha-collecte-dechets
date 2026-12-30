@@ -67,6 +67,14 @@ S'ajoutent la collectivité et l'heure de la dernière lecture. Certaines entit�
 
 Les collectes et les alertes sont relues toutes les 12 heures, les déchèteries et les points de tri une fois par semaine. Si le service tombe en panne, le dernier calendrier lu sert encore 30 jours.
 
+Les capteurs de date ont aussi un attribut `quand`, à lire tel quel : « Aujourd'hui », « Demain » ou « Mercredi 6 janvier, dans 7 jours ». Pour l'afficher sur une tuile, choisis `quand` dans « Contenu de l'état » :
+
+```yaml
+type: tile
+entity: sensor.poubelles_emballages
+state_content: quand
+```
+
 ## Exemples
 
 Les noms des entités dépendent de ton installation : vérifie-les avant de copier.
