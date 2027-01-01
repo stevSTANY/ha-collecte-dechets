@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMockResponse
 
@@ -240,3 +241,20 @@ async def test_alerts_and_places(hass, web, freezer):
     async_fire_time_changed(hass)
     await hass.async_block_till_done(wait_background_tasks=True)
     assert get("sensor.poubelles_number_of_alerts").state == "1", "l'alerte finie disparaît"
+
+
+@pytest.mark.parametrize(("site", "link"), [
+    ("https://www.example.fr/dechets", "https://www.example.fr/dechets"), ("http://example.fr", "http://example.fr"),
+    ("www.example.fr", None), ("ftp://example.fr", None), ("https://", None), ("http://example.fr:port", None),
+])
+async def test_website(hass, web, freezer, site, link):
+    """Un site sans http(s):// ne doit pas empêcher l'ajout des capteurs."""
+    freezer.move_to("2026-12-28 12:00:00+00:00")
+    truck = hit("omr", "We")
+    truck["_source"]["contacts"].append({"type": "Website", "metas": {"value": site}})
+    web([city("99001", "Testville", "99000")], hits=[truck])
+    entry = (await add(hass))["result"]
+    assert hass.states.get("sensor.poubelles_household_waste").state == "2026-12-30"
+    assert hass.states.get("sensor.poubelles_local_authority").attributes["site"] == site
+    [device] = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert device.configuration_url == link

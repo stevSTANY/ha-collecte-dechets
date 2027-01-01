@@ -23,11 +23,10 @@ Nothing was found in Paris, Lyon or Marseille. When there is no schedule, the se
 
 **Collecte des déchets** is available in the official Home Assistant Marketplace (formerly HACS). You don't need to add a custom repository.
 
-1. Open the integration's page with this button, then click **Download**:
+1. Open the Marketplace, search for **Collecte des déchets**, then click **Download**. This button takes you straight to the right page:
 
    [![Open in the Home Assistant Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=stevSTANY&repository=ha-collecte-dechets&category=integration)
 
-   Without the button: open the Marketplace and search for **Collecte des déchets**.
 2. Restart Home Assistant.
 3. Add the integration with this button:
 

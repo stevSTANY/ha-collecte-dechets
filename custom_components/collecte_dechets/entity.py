@@ -1,11 +1,22 @@
 """Base des entités."""
 from __future__ import annotations
 
+from yarl import URL
+
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import DechetsCoordinator
+
+
+def web_link(value: str | None) -> str | None:
+    """Adresse du site si Home Assistant peut l'accepter : http(s):// obligatoire, sinon rien."""
+    try:
+        url = URL(value or "")
+    except (TypeError, ValueError):
+        return None
+    return value if url.scheme in ("http", "https") and url.host else None
 
 
 class DechetsEntity(CoordinatorEntity[DechetsCoordinator]):
@@ -23,6 +34,6 @@ class DechetsEntity(CoordinatorEntity[DechetsCoordinator]):
             identifiers={(DOMAIN, entry.entry_id)},
             name="Poubelles",
             manufacturer=coordinator.owner,
-            configuration_url=coordinator.contacts.get("Website"),
+            configuration_url=web_link(coordinator.contacts.get("Website")),
             entry_type=DeviceEntryType.SERVICE,
         )
